@@ -1,30 +1,20 @@
-# RuangBaca — Versi HTML5
+# Perpus.org — Perpustakaan Online Gratis
 
-Website katalog buku yang sudah diubah dari PHP menjadi **HTML5, CSS3, dan JavaScript murni**. Tidak memerlukan PHP, XAMPP, atau database.
+Website katalog buku berbasis **HTML5, CSS3, dan JavaScript murni** tanpa PHP, XAMPP, atau database.
 
-## Cara menjalankan
-1. Ekstrak folder `ruangbaca-html5`.
-2. Buka `index.html` menggunakan browser (Chrome/Edge/Firefox).
-3. Untuk mengedit, buka folder ini di Visual Studio Code.
+## Cara Menjalankan
+1. Ekstrak folder proyek ini.
+2. Buka file `index.html` langsung di browser (Chrome, Edge, atau Firefox).
+3. Untuk mengedit kode, buka folder proyek di Visual Studio Code.
 
-## Fitur
-- Beranda, katalog, detail buku, wishlist, dan tentang/kontak.
-- Pencarian judul/penulis dan filter kategori.
-- Wishlist tersimpan di `localStorage` browser.
-- Dark mode tersimpan di browser.
-- Form kontak dan newsletter berupa demo validasi (tidak mengirim email).
-- Tampilan responsif mengikuti CSS bawaan.
+## Fitur Utama
+- Halaman beranda, katalog buku per kategori, detail buku, halaman baca, wishlist, paket, login demo, dan tentang/kontak.
+- Pencarian berdasarkan judul atau penulis serta filter kategori dan ebook gratis.
+- Wishlist, status login demo, pilihan paket, dan mode gelap (dark mode) tersimpan otomatis di `localStorage` browser.
+- Form kontak dan login berjalan sebagai simulasi sisi klien tanpa server.
+- Tampilan responsif untuk desktop dan perangkat mobile.
 
-## Catatan
-- Semua halaman sekarang berekstensi `.html` (termasuk `baca.html`).
-- Isi materi buku berada di `assets/js/book-content.js`.
-- Wishlist menggunakan `localStorage`, bukan PHP Session.
-- Data buku contoh berada di `assets/js/data.js`.
-- Tidak ada backend atau database; data wishlist hanya tersimpan pada browser/perangkat yang digunakan.
-
-## Buku yang bisa dibaca langsung
-Di katalog tersedia satu buku digital orisinal gratis: **Langkah Kecil, Perubahan Besar** oleh Tim RuangBaca. Klik tombol **Baca buku gratis** pada kartu buku. Buku ini memiliki lima bab dan penutup. Buku-buku lain menyediakan ringkasan dan pembahasan, bukan salinan teks lengkap karya terbitan.
-
-
-## Buku yang bisa dibaca langsung
-Di katalog, buku gratis **Langkah Kecil, Perubahan Besar** ditampilkan paling atas. Klik tombol **Baca buku gratis** untuk membuka halaman baca dengan 5 bab dan penutup.
+## Struktur Data & Buku Gratis
+- Data daftar buku disimpan di `assets/js/data.js`.
+- Ringkasan dan materi bacaan disimpan di `assets/js/book-content.js`.
+- Tersedia buku digital orisinal gratis berjudul **Langkah Kecil, Perubahan Besar** (5 bab + penutup) yang dapat dibaca langsung melalui tombol **Baca buku gratis**.
