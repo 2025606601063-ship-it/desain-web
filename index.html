@@ -1,26 +1,242 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Perpus.org - perpustakaan online gratis untuk menemukan bacaan favorit.">
-<title>Beranda | Perpus.org</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
-</head><body>
-<header class="site-header">
-<a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">📖</span><span class="brand-name">Perpus.org<small>PERPUSTAKAAN ONLINE GRATIS</small></span></a>
-<button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
-<div class="header-main">
-<form class="site-search" id="headerSearch"><span aria-hidden="true">🔎</span><input id="headerSearchInput" type="search" placeholder="Cari judul buku, penulis..." aria-label="Cari judul buku atau penulis"><button type="submit" aria-label="Cari">⌕</button></form>
-<nav class="main-nav" id="mainNav">
-<a href="katalog.html">Komik</a><a href="katalog.html">Bisnis dan Ekonomi</a><a href="katalog.html">Pengembangan Diri</a><a href="katalog.html">Kisah Inspiratif</a><a href="katalog.html">Ebook Gratis</a><a href="katalog.html">Produk Digital</a><a href="tentang.html">Tentang</a><a class="nav-wishlist" href="wishlist.html">♡ Wishlist <span id="wishlistCount">0</span></a><button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">◐</button>
-</nav></div>
-<a class="header-login" href="login.html">♙ Login</a><a class="header-package" href="paket.html">🛒 Paket</a>
-</header>
-<main class="home-main">
-<section class="home-welcome"><div><span class="eyebrow">PERPUSTAKAAN DIGITAL</span><h1>Temukan buku favoritmu, <em>gratis.</em></h1><p>Jelajahi koleksi bacaan pilihan dari berbagai kategori. Temukan inspirasi baru setiap hari.</p><a class="button button-dark" href="katalog.html">Jelajahi semua buku ↗</a></div><div class="welcome-art" aria-hidden="true"><span>📚</span><small>RUANG UNTUK MEMBACA</small></div></section>
-<section class="section trending-section"><div class="section-heading"><div><span class="eyebrow">PALING BANYAK DIBACA</span><h2>Top Read Yesterday</h2></div><a class="text-link" href="katalog.html">Lihat semua buku ↗</a></div><div class="trending-grid" id="featuredBooks"></div></section>
-<section class="category-strip"><span>Mulai jelajahi:</span><a href="katalog.html">📘 Fiksi</a><a href="katalog.html">💡 Pengembangan Diri</a><a href="katalog.html">📖 Sastra</a><a href="katalog.html">✨ Ebook Gratis</a></section>
-</main><footer class="site-footer"><div class="footer-main"><a class="brand footer-brand" href="index.html"><span class="brand-icon">📖</span><span class="brand-name">Perpus.org<small>PERPUSTAKAAN ONLINE GRATIS</small></span></a><p>Temukan bacaan baru, perluas wawasan, dan nikmati cerita kapan saja.</p></div><div class="footer-links"><a href="katalog.html">Katalog Buku</a><a href="wishlist.html">Wishlist</a><a href="tentang.html">Tentang Kami</a></div><small class="copyright">© <span id="year"></span> Perpus.org - All rights reserved</small></footer>
-<script src="assets/js/data.js"></script><script src="assets/js/main.js"></script></body></html>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Perpus.org - perpustakaan online gratis untuk menemukan bacaan favorit.">
+    <title>Beranda | Perpus.org</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/book-reader.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html">
+            <span class="brand-icon" aria-hidden="true">📖</span>
+            <span class="brand-name">
+                Perpus.org
+                <small>PERPUSTAKAAN ONLINE GRATIS</small>
+            </span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+
+        <div class="header-main">
+            <form class="site-search" id="headerSearch">
+                <span aria-hidden="true">🔎</span>
+                <input id="headerSearchInput" type="search" placeholder="Cari judul buku, penulis..." aria-label="Cari judul buku atau penulis">
+                <button type="submit" aria-label="Cari">⌕</button>
+            </form>
+
+            <nav class="main-nav" id="mainNav">
+                <div class="category-dropdown">
+                    <button type="button" class="category-trigger" aria-expanded="false">
+                        Kategori <span>▾</span>
+                    </button>
+                    <div class="category-menu">
+                        <a href="katalog.html?category=Komik">Komik</a>
+                        <a href="katalog.html?category=Bisnis%20dan%20Ekonomi">Bisnis dan Ekonomi</a>
+                        <a href="katalog.html?category=Pengembangan%20Diri">Pengembangan Diri</a>
+                        <a href="katalog.html?category=Kisah%20Inspiratif">Kisah Inspiratif</a>
+                    </div>
+                </div>
+
+                <a href="katalog.html?free=1">Ebook Gratis</a>
+                <a href="paket.html">Produk Digital</a>
+                <a href="tentang.html">Tentang</a>
+                <a class="nav-wishlist" href="wishlist.html">
+                    ♡ Wishlist <span id="wishlistCount">0</span>
+                </a>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema">◐</button>
+            </nav>
+        </div>
+
+        <a class="header-login" href="login.html">♙ Login</a>
+        <a class="header-package" href="paket.html">🛒 Paket</a>
+    </header>
+
+   <main class="home-main">
+        <!-- HERO EDITORIAL DENGAN BUKU 3D -->
+        <section class="home-hero">
+            <div class="hero-copy">
+                <span class="hero-pill">✨ Perpustakaan Digital • Buka &amp; Balik Halaman 3D</span>
+                <h1>Satu halaman hari ini, <em>dunia baru</em> esok hari.</h1>
+                <p>Jelajahi puluhan bacaan pilihan dari fiksi, pengembangan diri, hingga petualangan. Buka langsung di layar layaknya buku cetak sungguhan—gratis tanpa daftar rumit.</p>
+
+                <div class="hero-actions">
+                    <a class="button button-dark" href="baca.html?id=9">📖 Mulai Baca Gratis</a>
+                    <a class="button button-outline" href="katalog.html">Jelajahi Semua Buku ↗</a>
+                </div>
+
+                <div class="hero-stats" aria-label="Statistik koleksi">
+                    <div class="stat-item">
+                        <strong id="statTotalBooks">35+</strong>
+                        <span>Judul Pilihan</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="statFreeBooks">27</strong>
+                        <span>Ebook Gratis</span>
+                    </div>
+                    <div class="stat-item">
+                        <strong id="statCategories">14</strong>
+                        <span>Kategori Bacaan</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-showcase">
+                <div class="hero-glow" aria-hidden="true"></div>
+
+                <!-- Buku dekoratif belakang -->
+                <div class="mini-book mini-book-back-1" aria-hidden="true">
+                    <span>FIKSI</span>
+                    <strong>Laut Bercerita</strong>
+                </div>
+                <div class="mini-book mini-book-back-2" aria-hidden="true">
+                    <span>PETUALANGAN</span>
+                    <strong>Pulau Awan</strong>
+                </div>
+
+                <!-- Buku sorotan utama -->
+                <article class="hero-featured-book" id="heroSpotlightBook">
+                    <div class="hero-book-spine" aria-hidden="true"></div>
+                    <div class="hero-book-ribbon" aria-hidden="true"></div>
+                    <div class="hero-book-top">
+                        <span class="hero-book-badge">★ 4.9 • GRATIS</span>
+                        <small>EDISI ORISINAL 3D</small>
+                    </div>
+                    <div class="hero-book-middle">
+                        <h2>Langkah Kecil,<br>Perubahan Besar</h2>
+                        <p>Tim RuangBaca</p>
+                    </div>
+                    <div class="hero-book-bottom">
+                        <span>6 Bab • Siap Dibaca</span>
+                        <a href="baca.html?id=9">Buka Buku →</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- PILIH MOOD BACA -->
+        <section class="section mood-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">BINGUNG MULAI DARI MANA?</span>
+                    <h2>Pilih Suasana Bacamu Hari Ini</h2>
+                </div>
+            </div>
+
+            <div class="mood-grid">
+                <a class="mood-card" href="katalog.html?category=Pengembangan%20Diri">
+                    <span class="mood-icon">🌱</span>
+                    <div>
+                        <strong>Bangun Kebiasaan</strong>
+                        <small>Fokus, tenang &amp; bertumbuh pelan</small>
+                    </div>
+                </a>
+                <a class="mood-card" href="katalog.html?category=Fiksi">
+                    <span class="mood-icon">🌊</span>
+                    <div>
+                        <strong>Cerita Menyentuh</strong>
+                        <small>Novel &amp; kisah penuh emosi</small>
+                    </div>
+                </a>
+                <a class="mood-card" href="katalog.html?category=Petualangan">
+                    <span class="mood-icon">🧭</span>
+                    <div>
+                        <strong>Petualangan Seru</strong>
+                        <small>Jelajah pulau awan &amp; rimba</small>
+                    </div>
+                </a>
+                <a class="mood-card" href="katalog.html?category=Sains%20dan%20Teknologi">
+                    <span class="mood-icon">🌌</span>
+                    <div>
+                        <strong>Wawasan &amp; Sains</strong>
+                        <small>Semesta, waktu &amp; ide besar</small>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- TOP READ YESTERDAY -->
+        <section class="section trending-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">PALING BANYAK DIBACA</span>
+                    <h2>Top Read Yesterday</h2>
+                </div>
+                <a class="text-link" href="katalog.html">Lihat semua buku ↗</a>
+            </div>
+            <div class="trending-grid" id="featuredBooks"></div>
+        </section>
+
+        <!-- SOROTAN BUKU GRATIS SIAP BACA -->
+        <section class="section free-spotlight-section">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">LANGSUNG BUKA TANPA BIAYA</span>
+                    <h2>Rekomendasi Ebook Gratis Pilihan</h2>
+                </div>
+                <a class="text-link" href="katalog.html?free=1">Semua ebook gratis ↗</a>
+            </div>
+            <div class="free-spotlight-grid" id="freeSpotlightBooks"></div>
+        </section>
+
+        <!-- KUTIPAN PEMICU MINAT BACA -->
+        <section class="section quote-banner-section">
+            <div class="quote-banner">
+                <div class="quote-content">
+                    <span class="eyebrow">KUTIPAN HARI INI</span>
+                    <blockquote id="dailyQuoteText">“Perubahan yang bertahan lama jarang lahir dari ledakan semangat. Ia tumbuh dari tindakan kecil yang cukup ringan untuk diulang besok pagi.”</blockquote>
+                    <p class="quote-source" id="dailyQuoteSource">— Langkah Kecil, Perubahan Besar · Tim RuangBaca</p>
+                </div>
+                <div class="quote-actions">
+                    <a class="button button-dark" id="dailyQuoteLink" href="baca.html?id=9">Baca Bukunya ↗</a>
+                    <button class="button button-outline" id="nextQuoteBtn" type="button">↻ Kutipan Lain</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EKSPLORASI KATEGORI -->
+        <section class="category-strip">
+            <span>Eksplorasi cepat:</span>
+            <a href="katalog.html?free=1">✨ Ebook Gratis</a>
+            <a href="katalog.html?category=Fiksi">📘 Fiksi</a>
+            <a href="katalog.html?category=Pengembangan%20Diri">💡 Pengembangan Diri</a>
+            <a href="katalog.html?category=Bisnis%20dan%20Ekonomi">📈 Bisnis &amp; Ekonomi</a>
+            <a href="katalog.html?category=Sastra">🪶 Sastra</a>
+            <a href="katalog.html?category=Komik">💬 Komik</a>
+            <a href="katalog.html?category=Sejarah">🏛️ Sejarah</a>
+            <a href="katalog.html?category=Puisi">🌙 Puisi</a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-main">
+            <a class="brand footer-brand" href="index.html">
+                <span class="brand-icon" aria-hidden="true">📖</span>
+                <span class="brand-name">
+                    Perpus.org
+                    <small>PERPUSTAKAAN ONLINE GRATIS</small>
+                </span>
+            </a>
+            <p>Temukan bacaan baru, perluas wawasan, dan nikmati cerita kapan saja.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="katalog.html">Katalog Buku</a>
+            <a href="wishlist.html">Wishlist</a>
+            <a href="paket.html">Paket</a>
+            <a href="tentang.html">Tentang Kami</a>
+        </div>
+
+        <small class="copyright">© <span id="year"></span> Perpus.org - All rights reserved</small>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/book-reader.js"></script>
+</body>
+</html>
