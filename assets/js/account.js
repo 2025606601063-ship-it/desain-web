@@ -1,46 +1,42 @@
+// Logika halaman login dan pemilihan paket Perpus.org
 
 document.addEventListener("DOMContentLoaded", function () {
+    initLoginForm();
+    initPackageSelection();
+});
 
+function initLoginForm() {
     const loginForm = document.getElementById("loginForm");
+    if (!loginForm) return;
+
     const emailInput = document.getElementById("loginEmail");
     const passwordInput = document.getElementById("loginPassword");
     const rememberMe = document.getElementById("rememberMe");
     const feedback = document.getElementById("loginFeedback");
-
     const togglePassword = document.getElementById("togglePassword");
     const forgotPassword = document.getElementById("forgotPassword");
-
     const strengthBar = document.getElementById("strengthBar");
     const strengthText = document.getElementById("strengthText");
-
     const profile = document.getElementById("accountProfile");
     const profileEmail = document.getElementById("profileEmail");
     const logoutButton = document.getElementById("logoutButton");
 
-    // TAHUN FOOTER
-    const year = document.getElementById("year");
-    if (year) year.textContent = new Date().getFullYear();
-
-    // EMAIL TERSIMPAN
-    const savedEmail = localStorage.getItem("perpusRememberEmail");
-
-    if (savedEmail) {
-        emailInput.value = savedEmail;
-        rememberMe.checked = true;
+    function showMessage(message, type) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.className = "account-feedback " + type;
     }
 
-    // CEK STATUS LOGIN
-    function checkLogin() {
-        const user = localStorage.getItem("perpusUser");
+    function checkLoginStatus() {
+        const storedUser = localStorage.getItem("perpusUser");
 
-        if (user) {
+        if (storedUser) {
             try {
-                const data = JSON.parse(user);
-
-                if (data.loggedIn && data.email) {
+                const user = JSON.parse(storedUser);
+                if (user.loggedIn && user.email) {
                     loginForm.hidden = true;
-                    profile.hidden = false;
-                    profileEmail.textContent = data.email;
+                    if (profile) profile.hidden = false;
+                    if (profileEmail) profileEmail.textContent = user.email;
                     return;
                 }
             } catch (error) {
@@ -49,36 +45,29 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         loginForm.hidden = false;
-        profile.hidden = true;
+        if (profile) profile.hidden = true;
     }
 
-    checkLogin();
+    // Muat email tersimpan bila sebelumnya dicentang
+    const savedEmail = localStorage.getItem("perpusRememberEmail");
+    if (savedEmail && emailInput) {
+        emailInput.value = savedEmail;
+        if (rememberMe) rememberMe.checked = true;
+    }
 
-    // TAMPILKAN PASSWORD
-    togglePassword.addEventListener("click", function () {
+    checkLoginStatus();
 
-        if (passwordInput.type === "password") {
-            passwordInput.type = "text";
-            togglePassword.textContent = "Sembunyikan";
-        } else {
-            passwordInput.type = "password";
-            togglePassword.textContent = "Lihat";
-        }
+    // Tampilkan / sembunyikan password
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+            passwordInput.type = isHidden ? "text" : "password";
+            togglePassword.textContent = isHidden ? "Sembunyikan" : "Lihat";
+        });
+    }
 
-    });
-
-    // INDIKATOR KEKUATAN PASSWORD
-    passwordInput.addEventListener("input", function () {
-
-        const password = passwordInput.value;
-        let score = 0;
-
-        if (password.length >= 6) score++;
-        if (password.length >= 10) score++;
-        if (/[A-Z]/.test(password)) score++;
-        if (/[0-9]/.test(password)) score++;
-        if (/[^A-Za-z0-9]/.test(password)) score++;
-
+    // Indikator kekuatan password
+    if (passwordInput && strengthBar && strengthText) {
         const levels = [
             { text: "Belum diisi", width: "0%", color: "transparent" },
             { text: "Lemah", width: "20%", color: "#e74c3c" },
@@ -88,17 +77,25 @@ document.addEventListener("DOMContentLoaded", function () {
             { text: "Sangat kuat", width: "100%", color: "#16a085" }
         ];
 
-        const level = levels[score];
+        passwordInput.addEventListener("input", function () {
+            const password = passwordInput.value;
+            let score = 0;
 
-        strengthBar.style.width = level.width;
-        strengthBar.style.background = level.color;
-        strengthText.textContent = level.text;
+            if (password.length >= 6) score++;
+            if (password.length >= 10) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
 
-    });
+            const level = levels[score];
+            strengthBar.style.width = level.width;
+            strengthBar.style.backgroundColor = level.color;
+            strengthText.textContent = level.text;
+        });
+    }
 
-    // LOGIN
+    // Proses login demo
     loginForm.addEventListener("submit", function (event) {
-
         event.preventDefault();
 
         const email = emailInput.value.trim();
@@ -116,14 +113,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // INGAT EMAIL
-        if (rememberMe.checked) {
+        if (rememberMe && rememberMe.checked) {
             localStorage.setItem("perpusRememberEmail", email);
         } else {
             localStorage.removeItem("perpusRememberEmail");
         }
 
-        // SIMPAN STATUS LOGIN DEMO
         const user = {
             email: email,
             loggedIn: true,
@@ -131,54 +126,75 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
         localStorage.setItem("perpusUser", JSON.stringify(user));
-
         showMessage("Login berhasil! Selamat datang.", "success");
-
-        checkLogin();
-
+        checkLoginStatus();
     });
 
-    // LUPA PASSWORD
-    forgotPassword.addEventListener("click", function () {
+    // Simulasi lupa password
+    if (forgotPassword) {
+        forgotPassword.addEventListener("click", function () {
+            const email = emailInput.value.trim();
 
-        const email = emailInput.value.trim();
+            if (!email || !emailInput.checkValidity()) {
+                showMessage("Masukkan email terlebih dahulu.", "error");
+                emailInput.focus();
+                return;
+            }
 
-        if (!email || !emailInput.checkValidity()) {
-            showMessage("Masukkan email terlebih dahulu.", "error");
-            emailInput.focus();
-            return;
-        }
-
-        showMessage(
-            "Simulasi: permintaan pemulihan untuk " +
-            email +
-            " dicatat. Fitur email pemulihan memerlukan server.",
-            "success"
-        );
-
-    });
-
-    // LOGOUT
-    logoutButton.addEventListener("click", function () {
-
-        localStorage.removeItem("perpusUser");
-
-        passwordInput.value = "";
-        strengthBar.style.width = "0%";
-        strengthText.textContent = "Kekuatan password";
-
-        checkLogin();
-
-        showMessage("Kamu berhasil keluar dari akun.", "success");
-
-    });
-
-    // PESAN
-    function showMessage(message, type) {
-
-        feedback.textContent = message;
-        feedback.className = "account-feedback " + type;
-
+            showMessage(
+                "Simulasi: permintaan pemulihan untuk " + email + " dicatat. Fitur email pemulihan memerlukan server.",
+                "success"
+            );
+        });
     }
 
-});
+    // Logout
+    if (logoutButton) {
+        logoutButton.addEventListener("click", function () {
+            localStorage.removeItem("perpusUser");
+            if (passwordInput) passwordInput.value = "";
+            if (strengthBar) strengthBar.style.width = "0%";
+            if (strengthText) strengthText.textContent = "Kekuatan password";
+
+            checkLoginStatus();
+            showMessage("Kamu berhasil keluar dari akun.", "success");
+        });
+    }
+}
+
+function initPackageSelection() {
+    const buttons = document.querySelectorAll(".choose-package");
+    const feedback = document.getElementById("packageFeedback");
+    if (!buttons.length) return;
+
+    function applySelectedPackage(selectedName) {
+        buttons.forEach(function (button) {
+            const card = button.closest(".package-card");
+            const isSelected = button.dataset.package === selectedName;
+            if (card) {
+                card.classList.toggle("selected", isSelected);
+            }
+            button.textContent = isSelected
+                ? "✓ Paket " + button.dataset.package + " Aktif"
+                : "Pilih Paket " + button.dataset.package;
+        });
+
+        if (feedback && selectedName) {
+            feedback.textContent = "Paket " + selectedName + " dipilih (simulasi demo tersimpan di browser).";
+            feedback.className = "account-feedback success";
+        }
+    }
+
+    const savedPackage = localStorage.getItem("perpusPackage");
+    if (savedPackage) {
+        applySelectedPackage(savedPackage);
+    }
+
+    buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const packageName = button.dataset.package;
+            localStorage.setItem("perpusPackage", packageName);
+            applySelectedPackage(packageName);
+        });
+    });
+}

@@ -1,73 +1,568 @@
-// RuangBaca - HTML5, CSS3, dan JavaScript murni (tanpa PHP/database).
-const $ = (s) => document.querySelector(s);
-const money = n => 'Rp ' + Number(n).toLocaleString('id-ID');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const books = window.BOOKS || [];
-const getWishlist = () => JSON.parse(localStorage.getItem('ruangbacaWishlist') || '[]');
-const setWishlist = ids => { localStorage.setItem('ruangbacaWishlist', JSON.stringify(ids)); updateCount(); };
-function updateCount(){ const el=$('#wishlistCount'); if(el) el.textContent=getWishlist().length; }
-function card(b){return `<article class="book-card"><a class="cover cover-${b.color}" href="detail.html?id=${b.id}" aria-label="Lihat ${esc(b.title)}"><span>${esc(b.category)}</span><strong>${esc(b.cover)}</strong><small>RUANGBACA • PILIHAN</small></a><div class="book-info"><div class="rating"><span>★★★★★</span> ${b.rating.toFixed(1)}</div><h3><a href="detail.html?id=${b.id}">${esc(b.title)}</a></h3><p>${esc(b.author)}</p><div class="book-bottom"><strong>${b.price===0?"Gratis":money(b.price)}</strong><a href="detail.html?id=${b.id}" aria-label="Detail buku">↗</a></div>${b.id===9?`<a class="button button-dark catalog-read-button" href="baca.html?id=9">Baca buku gratis ↗</a>`:""}</div></article>`;}
-function init(){
- updateCount(); const year=$('#year'); if(year) year.textContent=new Date().getFullYear();
- const featured=$('#featuredBooks'); if(featured) featured.innerHTML=books.slice(0,4).map((b,i)=>`<article class="trending-card"><a class="trending-cover" href="detail.html?id=${b.id}"><span class="trend-rank"><b>#${i+1}</b> Top Read Yesterday</span><strong>${esc(b.title)}</strong><small>${esc(b.author)} · ${b.reviews} pembaca</small></a></article>`).join('');
- const catalog=$('#catalogBooks');
- if(catalog){
-  const params=new URLSearchParams(location.search);
-  const searchInput=$('#searchInput'), categorySelect=$('#categorySelect');
-  const categories=[...new Set(books.map(b=>b.category))].sort((a,b)=>a.localeCompare(b,'id'));
-  if(categorySelect){
-   categorySelect.innerHTML='<option value="Semua">Semua kategori</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  }
-  const quickLinks=$('#categoryQuickLinks');
-  if(quickLinks){
-   quickLinks.innerHTML='<a class="category-chip active" href="katalog.html">Semua kategori</a>'+categories.map(c=>`<a class="category-chip" href="katalog.html?category=${encodeURIComponent(c)}">${esc(c)}</a>`).join('');
-  }
-  if(params.has('q')) searchInput.value=params.get('q');
-  if(params.has('category') && categories.includes(params.get('category'))) categorySelect.value=params.get('category');
-  const render=()=>{
-   const q=searchInput.value.trim().toLowerCase(), cat=categorySelect.value;
-   const freeOnly=params.get('free')==='1';
-   const found=books.filter(b=>(!q||(b.title+' '+b.author+' '+b.category).toLowerCase().includes(q))&&(cat==='Semua'||b.category===cat)&&(!freeOnly||Number(b.price)===0));
-   const groups=new Map();
-   found.forEach(b=>{if(!groups.has(b.category))groups.set(b.category,[]);groups.get(b.category).push(b);});
-   catalog.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'id')).map(([category,items])=>`
-    <section class="catalog-category" aria-label="Kategori ${esc(category)}">
-      <div class="section-heading catalog-category-heading">
-       <h2>${esc(category)}</h2><span>${items.length} buku</span>
-      </div>
-      <div class="book-grid">${items.map(card).join('')}</div>
-    </section>`).join('');
-   $('#resultCount').textContent=`${found.length} buku ditemukan dalam ${groups.size} kategori`;
-   $('#noBooks').hidden=found.length!==0;
-  };
-  $('#filterForm').addEventListener('submit',e=>{e.preventDefault();render();});
-  $('#resetFilter').addEventListener('click',()=>{searchInput.value='';categorySelect.value='Semua';params.delete('free');history.replaceState(null,'',location.pathname);render();});
-  searchInput.addEventListener('input',render); categorySelect.addEventListener('change',render); render();
- }
- // Menu navbar mengarah langsung ke kategori yang sesuai.
- const nav=$('#mainNav');
- if(nav){
-  nav.querySelectorAll('a').forEach(a=>{
-   const label=a.textContent.trim().toLowerCase();
-   const map={'komik':'Komik','bisnis dan ekonomi':'Bisnis dan Ekonomi','pengembangan diri':'Pengembangan Diri','kisah inspiratif':'Kisah Inspiratif'};
-   if(map[label]) a.href='katalog.html?category='+encodeURIComponent(map[label]);
-   else if(label.includes('ebook gratis')) a.href='katalog.html?free=1';
-   else if(label.includes('produk digital')) a.href='katalog.html';
-  });
- }
- const detail=$('#detailContent');
- if(detail){
-  const id=Number(new URLSearchParams(location.search).get('id')); const b=books.find(x=>x.id===id);
-  if(!b){detail.innerHTML='<div class="empty-state"><h1>Buku tidak ditemukan.</h1><a href="katalog.html">Kembali ke katalog</a></div>';}
-  else detail.innerHTML=`<a class="back-link" href="katalog.html">← Kembali ke katalog</a><section class="detail-layout"><div class="detail-cover cover-${b.color}"><span>${esc(b.category)}</span><strong>${esc(b.cover)}</strong><small>RUANGBACA • PILIHAN KURATOR</small></div><div class="detail-copy"><span class="eyebrow">${esc(b.category)} / PILIHAN KURATOR</span><h1>${esc(b.title)}</h1><p class="book-author">oleh ${esc(b.author)}</p><div class="rating"><span>★★★★★</span> ${b.rating.toFixed(1)} <small>(${b.reviews} ulasan)</small></div><p class="detail-description">${esc(b.description)}</p><p class="price">${b.price===0?"Gratis":money(b.price)}</p><div class="detail-actions"><a class="button button-dark" href="baca.html?id=${b.id}">${b.id===9?"Baca buku lengkap ↗":"Baca ringkasan buku ↗"}</a><button class="button button-outline" id="saveBook">♡ Simpan ke wishlist</button></div><div class="review-box"><span class="eyebrow">KUTIPAN PEMBACA</span><blockquote>“${esc(b.review)}”</blockquote><small>— Pembaca RuangBaca</small></div></div></section>`;
-  const save=$('#saveBook'); if(save) save.addEventListener('click',()=>{const ids=getWishlist();if(!ids.includes(b.id))ids.push(b.id);setWishlist(ids);save.textContent='✓ Tersimpan di wishlist';});
- }
- const wishlist=$('#wishlistBooks');
- if(wishlist){const ids=getWishlist();const saved=books.filter(b=>ids.includes(b.id));wishlist.innerHTML=saved.map(b=>`<article class="book-card"><a class="cover cover-${b.color}" href="detail.html?id=${b.id}"><span>${esc(b.category)}</span><strong>${esc(b.cover)}</strong><small>RUANGBACA</small></a><div class="book-info"><h3><a href="detail.html?id=${b.id}">${esc(b.title)}</a></h3><p>${esc(b.author)}</p><button class="remove-link" data-remove="${b.id}">Hapus dari wishlist ×</button></div></article>`).join('');$('#emptyWishlist').hidden=saved.length!==0;$('#wishlistNotice').hidden=!new URLSearchParams(location.search).has('added');wishlist.addEventListener('click',e=>{const btn=e.target.closest('[data-remove]');if(!btn)return;setWishlist(getWishlist().filter(id=>id!==Number(btn.dataset.remove)));location.reload();});}
- const contact=$('#contactForm');if(contact)contact.addEventListener('submit',e=>{e.preventDefault();$('#contactFeedback').textContent='Terima kasih! Pesan kamu berhasil divalidasi (demo).';contact.reset();});
- const news=$('#newsletterForm');if(news)news.addEventListener('submit',e=>{e.preventDefault();alert('Terima kasih sudah berlangganan (demo).');news.reset();});
- const toggle=$('#themeToggle');if(toggle){if(localStorage.getItem('ruangbacaTheme')==='dark')document.body.classList.add('dark');toggle.addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('ruangbacaTheme',document.body.classList.contains('dark')?'dark':'light');});}
- const menu=$('#menuToggle'),mainNav=$('#mainNav');if(menu&&mainNav)menu.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
- const headerSearch=$('#headerSearch');if(headerSearch)headerSearch.addEventListener('submit',e=>{e.preventDefault();const q=$('#headerSearchInput').value.trim();location.href='katalog.html'+(q?'?q='+encodeURIComponent(q):'');});
+// Skrip utama Perpus.org (beranda, katalog, detail, wishlist, tema, dan navigasi)
+
+const BOOKS = window.BOOKS || [];
+const WISHLIST_KEY = "perpusWishlist";
+const THEME_KEY = "perpusTheme";
+
+function formatRupiah(nominal) {
+    return "Rp " + Number(nominal).toLocaleString("id-ID");
 }
-document.addEventListener('DOMContentLoaded',init);
+
+function escapeHtml(text) {
+    const map = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    };
+    return String(text).replace(/[&<>"']/g, function (char) {
+        return map[char];
+    });
+}
+
+function getWishlist() {
+    try {
+        const stored = localStorage.getItem(WISHLIST_KEY) || localStorage.getItem("ruangbacaWishlist");
+        const parsed = JSON.parse(stored || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveWishlist(ids) {
+    localStorage.setItem(WISHLIST_KEY, JSON.stringify(ids));
+    updateWishlistCount();
+}
+
+function updateWishlistCount() {
+    const badge = document.getElementById("wishlistCount");
+    if (badge) {
+        badge.textContent = getWishlist().length;
+    }
+    
+}
+
+function renderBookCard(book) {
+    const priceLabel = book.price === 0 ? "Gratis" : formatRupiah(book.price);
+    const freeReadButton = book.id === 9
+        ? `<a class="button button-dark catalog-read-button" href="baca.html?id=9">Baca buku gratis ↗</a>`
+        : "";
+
+    return `
+        <article class="book-card">
+            <a class="cover cover-${escapeHtml(book.color)}" href="detail.html?id=${book.id}" aria-label="Lihat ${escapeHtml(book.title)}">
+                <span>${escapeHtml(book.category)}</span>
+                <strong>${escapeHtml(book.cover)}</strong>
+                <small>PERPUS.ORG • PILIHAN</small>
+            </a>
+            <div class="book-info">
+                <div class="rating">
+                    <span>★★★★★</span> ${book.rating.toFixed(1)}
+                </div>
+                <h3><a href="detail.html?id=${book.id}">${escapeHtml(book.title)}</a></h3>
+                <p>${escapeHtml(book.author)}</p>
+                <div class="book-bottom">
+                    <strong>${priceLabel}</strong>
+                    <a href="detail.html?id=${book.id}" aria-label="Detail buku">↗</a>
+                </div>
+                ${freeReadButton}
+            </div>
+        </article>
+    `;
+}
+
+function initHomeFeatured() {
+    const allBooks = window.BOOKS || [];
+
+    // 1. Update angka statistik di Hero secara otomatis
+    const statTotal = document.getElementById("statTotalBooks");
+    const statFree = document.getElementById("statFreeBooks");
+    const statCats = document.getElementById("statCategories");
+
+    if (allBooks.length) {
+        const freeCount = allBooks.filter(function (b) { return Number(b.price) === 0; }).length;
+        const catCount = new Set(allBooks.map(function (b) { return b.category; })).size;
+        if (statTotal) statTotal.textContent = allBooks.length + "+";
+        if (statFree) statFree.textContent = String(freeCount);
+        if (statCats) statCats.textContent = String(catCount);
+    }
+
+    // 2. Render Top Read Yesterday dengan warna sampul, rating & tombol baca
+    const container = document.getElementById("featuredBooks");
+    if (container && allBooks.length) {
+        const topBooks = allBooks.slice(0, 4);
+        container.innerHTML = topBooks.map(function (book, index) {
+            const coverClass = "cover-" + (book.color || "sage");
+            const isFree = Number(book.price) === 0;
+            return `
+                <article class="trending-card">
+                    <div class="trending-cover ${coverClass}">
+                        <div class="trending-top">
+                            <span class="trend-rank"><b>#${index + 1}</b> Top Read</span>
+                            <span class="trend-rating">★ ${book.rating}</span>
+                        </div>
+
+                        <div class="trending-body">
+                            <span class="trend-cat">${escapeHtml(book.category)}</span>
+                            <strong>${escapeHtml(book.title)}</strong>
+                            <small>${escapeHtml(book.author)} · ${book.reviews} ulasan</small>
+                            <p class="trend-desc">${escapeHtml(book.description)}</p>
+                        </div>
+
+                        <div class="trending-actions">
+                            <a class="trend-btn-read" href="baca.html?id=${book.id}">
+                                ${isFree ? "📖 Baca Gratis" : "📖 Pratinjau 3D"}
+                            </a>
+                            <a class="trend-btn-detail" href="detail.html?id=${book.id}">Detail</a>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    // 3. Render 3 Rekomendasi Ebook Gratis Pilihan (prioritaskan buku orisinal ID 9, 32, 33)
+    const freeContainer = document.getElementById("freeSpotlightBooks");
+    if (freeContainer && allBooks.length) {
+        const priorityIds = [9, 32, 33];
+        let spotlight = priorityIds
+            .map(function (id) { return allBooks.find(function (b) { return b.id === id; }); })
+            .filter(Boolean);
+
+        if (spotlight.length < 3) {
+            const extraFree = allBooks.filter(function (b) {
+                return Number(b.price) === 0 && !spotlight.some(function (s) { return s.id === b.id; });
+            });
+            spotlight = spotlight.concat(extraFree.slice(0, 3 - spotlight.length));
+        }
+
+        freeContainer.innerHTML = spotlight.map(function (book) {
+            const coverClass = "cover-" + (book.color || "sage");
+            return `
+                <article class="free-spotlight-card">
+                    <a class="free-mini-cover ${coverClass}" href="baca.html?id=${book.id}" aria-label="Baca ${escapeHtml(book.title)}">
+                        <span class="free-pill">GRATIS</span>
+                        <strong>${escapeHtml(book.title)}</strong>
+                        <small>${escapeHtml(book.author)}</small>
+                    </a>
+                    <div class="free-card-info">
+                        <span class="free-cat">${escapeHtml(book.category)} · ★ ${book.rating}</span>
+                        <h3><a href="detail.html?id=${book.id}">${escapeHtml(book.title)}</a></h3>
+                        <p>${escapeHtml(book.description)}</p>
+                        <div class="free-card-footer">
+                            <a class="button button-dark button-sm" href="baca.html?id=${book.id}">Mulai Membaca ↗</a>
+                            <a class="text-link" href="detail.html?id=${book.id}">Info buku</a>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
+    }
+
+    // 4. Interaksi Kutipan Hari Ini
+    const quoteText = document.getElementById("dailyQuoteText");
+    const quoteSource = document.getElementById("dailyQuoteSource");
+    const quoteLink = document.getElementById("dailyQuoteLink");
+    const nextQuoteBtn = document.getElementById("nextQuoteBtn");
+
+    if (quoteText && quoteSource && quoteLink && nextQuoteBtn) {
+        const quotes = [
+            {
+                text: "“Perubahan yang bertahan lama jarang lahir dari ledakan semangat. Ia tumbuh dari tindakan kecil yang cukup ringan untuk diulang besok pagi.”",
+                source: "— Langkah Kecil, Perubahan Besar · Tim RuangBaca",
+                id: 9
+            },
+            {
+                text: "“Pulau ini hanya dapat dicapai oleh mereka yang cukup sabar membaca angin dan cukup berani percaya pada sahabatnya.”",
+                source: "— Petualangan di Pulau Awan · Tim RuangBaca",
+                id: 32
+            },
+            {
+                text: "“Hutan hujan tidak meminta kita menyelamatkannya dalam sehari; ia hanya meminta kita berhenti merusaknya dan mulai merawat dari satu tunas kecil.”",
+                source: "— Ekspedisi Hutan Hujan · Tim RuangBaca",
+                id: 33
+            },
+            {
+                text: "“Ketenangan batin dimulai saat kita berhenti menghabiskan energi untuk hal di luar kendali dan fokus pada respons terbaik kita hari ini.”",
+                source: "— Filosofi Teras · Henry Manampiring",
+                id: 1
+            }
+        ];
+
+        let quoteIdx = 0;
+        nextQuoteBtn.addEventListener("click", function () {
+            quoteIdx = (quoteIdx + 1) % quotes.length;
+            const current = quotes[quoteIdx];
+            quoteText.textContent = current.text;
+            quoteSource.textContent = current.source;
+            quoteLink.href = "baca.html?id=" + current.id;
+        });
+    }
+}
+
+function initCatalogPage() {
+    const catalogContainer = document.getElementById("catalogBooks");
+    if (!catalogContainer) return;
+
+    const params = new URLSearchParams(window.location.search);
+    const searchInput = document.getElementById("searchInput");
+    const categorySelect = document.getElementById("categorySelect");
+    const quickLinks = document.getElementById("categoryQuickLinks");
+    const resultCount = document.getElementById("resultCount");
+    const noBooks = document.getElementById("noBooks");
+    const filterForm = document.getElementById("filterForm");
+    const resetButton = document.getElementById("resetFilter");
+
+    const categories = [...new Set(BOOKS.map(function (book) {
+        return book.category;
+    }))].sort(function (a, b) {
+        return a.localeCompare(b, "id");
+    });
+
+    if (categorySelect) {
+        const options = categories.map(function (category) {
+            return `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`;
+        }).join("");
+        categorySelect.innerHTML = `<option value="Semua">Semua kategori</option>` + options;
+    }
+
+    if (params.has("q") && searchInput) {
+        searchInput.value = params.get("q");
+    }
+
+    if (params.has("category") && categories.includes(params.get("category")) && categorySelect) {
+        categorySelect.value = params.get("category");
+    }
+
+    function renderQuickLinks(activeCategory) {
+        if (!quickLinks) return;
+
+        const allClass = activeCategory === "Semua" ? "category-chip active" : "category-chip";
+        const links = categories.map(function (category) {
+            const chipClass = activeCategory === category ? "category-chip active" : "category-chip";
+            return `<a class="${chipClass}" href="katalog.html?category=${encodeURIComponent(category)}">${escapeHtml(category)}</a>`;
+        }).join("");
+
+        quickLinks.innerHTML = `<a class="${allClass}" href="katalog.html">Semua kategori</a>` + links;
+    }
+
+    function renderCatalog() {
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        const selectedCategory = categorySelect ? categorySelect.value : "Semua";
+        const freeOnly = params.get("free") === "1";
+
+        renderQuickLinks(selectedCategory);
+
+        const filteredBooks = BOOKS.filter(function (book) {
+            const searchable = (book.title + " " + book.author + " " + book.category).toLowerCase();
+            const matchQuery = !query || searchable.includes(query);
+            const matchCategory = selectedCategory === "Semua" || book.category === selectedCategory;
+            const matchFree = !freeOnly || Number(book.price) === 0;
+            return matchQuery && matchCategory && matchFree;
+        });
+
+        const grouped = new Map();
+        filteredBooks.forEach(function (book) {
+            if (!grouped.has(book.category)) {
+                grouped.set(book.category, []);
+            }
+            grouped.get(book.category).push(book);
+        });
+
+        const sortedGroups = [...grouped.entries()].sort(function (a, b) {
+            return a[0].localeCompare(b[0], "id");
+        });
+
+        catalogContainer.innerHTML = sortedGroups.map(function (entry) {
+            const category = entry[0];
+            const items = entry[1];
+            return `
+                <section class="catalog-category" aria-label="Kategori ${escapeHtml(category)}">
+                    <div class="section-heading catalog-category-heading">
+                        <h2>${escapeHtml(category)}</h2>
+                        <span>${items.length} buku</span>
+                    </div>
+                    <div class="book-grid">
+                        ${items.map(renderBookCard).join("")}
+                    </div>
+                </section>
+            `;
+        }).join("");
+
+        if (resultCount) {
+            const freeLabel = freeOnly ? " (khusus gratis)" : "";
+            resultCount.textContent = `${filteredBooks.length} buku ditemukan dalam ${grouped.size} kategori${freeLabel}`;
+        }
+
+        if (noBooks) {
+            noBooks.hidden = filteredBooks.length !== 0;
+        }
+    }
+
+    if (filterForm) {
+        filterForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            renderCatalog();
+        });
+    }
+
+    if (resetButton) {
+        resetButton.addEventListener("click", function () {
+            if (searchInput) searchInput.value = "";
+            if (categorySelect) categorySelect.value = "Semua";
+            params.delete("free");
+            window.history.replaceState(null, "", window.location.pathname);
+            renderCatalog();
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", renderCatalog);
+    }
+
+    if (categorySelect) {
+        categorySelect.addEventListener("change", renderCatalog);
+    }
+
+    renderCatalog();
+}
+
+function initDetailPage() {
+    const detailContainer = document.getElementById("detailContent");
+    if (!detailContainer) return;
+
+    const id = Number(new URLSearchParams(window.location.search).get("id"));
+    const book = BOOKS.find(function (item) {
+        return item.id === id;
+    });
+
+    if (!book) {
+        detailContainer.innerHTML = `
+            <div class="empty-state">
+                <h2>Buku tidak ditemukan.</h2>
+                <p>Buku yang kamu cari belum tersedia di katalog.</p>
+                <a class="button button-dark" href="katalog.html">Kembali ke katalog</a>
+            </div>
+        `;
+        return;
+    }
+
+    const isSaved = getWishlist().includes(book.id);
+    const priceLabel = book.price === 0 ? "Gratis" : formatRupiah(book.price);
+    const readLabel = book.id === 9 ? "Baca buku lengkap ↗" : "Baca ringkasan buku ↗";
+    const saveLabel = isSaved ? "✓ Tersimpan di wishlist" : "♡ Simpan ke wishlist";
+
+    detailContainer.innerHTML = `
+        <a class="back-link" href="katalog.html">← Kembali ke katalog</a>
+        <section class="detail-layout">
+            <div class="detail-cover cover-${escapeHtml(book.color)}">
+                <span>${escapeHtml(book.category)}</span>
+                <strong>${escapeHtml(book.cover)}</strong>
+                <small>PERPUS.ORG • PILIHAN KURATOR</small>
+            </div>
+            <div class="detail-copy">
+                <span class="eyebrow">${escapeHtml(book.category)} / PILIHAN KURATOR</span>
+                <h1>${escapeHtml(book.title)}</h1>
+                <p class="book-author">oleh ${escapeHtml(book.author)}</p>
+                <div class="rating">
+                    <span>★★★★★</span> ${book.rating.toFixed(1)} <small>(${book.reviews} ulasan)</small>
+                </div>
+                <p class="detail-description">${escapeHtml(book.description)}</p>
+                <p class="price">${priceLabel}</p>
+                <div class="detail-actions">
+                    <a class="button button-dark" href="baca.html?id=${book.id}">${readLabel}</a>
+                    <button class="button button-outline" id="saveBook" type="button">${saveLabel}</button>
+                </div>
+                <div class="review-box">
+                    <span class="eyebrow">KUTIPAN PEMBACA</span>
+                    <blockquote>“${escapeHtml(book.review)}”</blockquote>
+                    <small>— Pembaca Perpus.org</small>
+                </div>
+            </div>
+        </section>
+    `;
+
+    const saveButton = document.getElementById("saveBook");
+    if (saveButton) {
+        saveButton.addEventListener("click", function () {
+            const ids = getWishlist();
+            if (ids.includes(book.id)) {
+                saveWishlist(ids.filter(function (savedId) {
+                    return savedId !== book.id;
+                }));
+                saveButton.textContent = "♡ Simpan ke wishlist";
+            } else {
+                ids.push(book.id);
+                saveWishlist(ids);
+                saveButton.textContent = "✓ Tersimpan di wishlist";
+            }
+        });
+    }
+}
+
+function initWishlistPage() {
+    const wishlistContainer = document.getElementById("wishlistBooks");
+    if (!wishlistContainer) return;
+
+    const emptyState = document.getElementById("emptyWishlist");
+    const notice = document.getElementById("wishlistNotice");
+
+    function renderWishlist() {
+        const ids = getWishlist();
+        const savedBooks = BOOKS.filter(function (book) {
+            return ids.includes(book.id);
+        });
+
+        wishlistContainer.innerHTML = savedBooks.map(function (book) {
+            return `
+                <article class="book-card">
+                    <a class="cover cover-${escapeHtml(book.color)}" href="detail.html?id=${book.id}">
+                        <span>${escapeHtml(book.category)}</span>
+                        <strong>${escapeHtml(book.cover)}</strong>
+                        <small>PERPUS.ORG</small>
+                    </a>
+                    <div class="book-info">
+                        <h3><a href="detail.html?id=${book.id}">${escapeHtml(book.title)}</a></h3>
+                        <p>${escapeHtml(book.author)}</p>
+                        <button class="remove-link" type="button" data-remove="${book.id}">Hapus dari wishlist ×</button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+        if (emptyState) {
+            emptyState.hidden = savedBooks.length !== 0;
+        }
+    }
+
+    wishlistContainer.addEventListener("click", function (event) {
+        const removeButton = event.target.closest("[data-remove]");
+        if (!removeButton) return;
+
+        const targetId = Number(removeButton.dataset.remove);
+        const updated = getWishlist().filter(function (id) {
+            return id !== targetId;
+        });
+
+        saveWishlist(updated);
+        renderWishlist();
+
+        if (notice) {
+            notice.textContent = "Buku berhasil dihapus dari wishlist.";
+            notice.hidden = false;
+        }
+    });
+
+    renderWishlist();
+}
+
+function initContactForm() {
+    const form = document.getElementById("contactForm");
+    const feedback = document.getElementById("contactFeedback");
+    if (!form) return;
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (feedback) {
+            feedback.textContent = "Terima kasih! Pesan kamu berhasil dikirim (simulasi demo).";
+        }
+        form.reset();
+    });
+}
+
+function initTheme() {
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyTheme(isDark, persist) {
+        document.body.classList.toggle("dark", isDark);
+        if (persist) {
+            localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+        }
+        if (themeToggle) {
+            themeToggle.textContent = isDark ? "☀" : "☾";
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+            themeToggle.setAttribute(
+                "aria-label",
+                isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap"
+            );
+            themeToggle.title = isDark ? "Tema terang" : "Tema gelap";
+        }
+        window.dispatchEvent(new CustomEvent("perpus:themechange", {
+            detail: { isDark: isDark }
+        }));
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || localStorage.getItem("ruangbacaTheme");
+    applyTheme(savedTheme === "dark", false);
+
+    if (!themeToggle) return;
+
+    themeToggle.addEventListener("click", function () {
+        const nextIsDark = !document.body.classList.contains("dark");
+        applyTheme(nextIsDark, true);
+    });
+}
+
+function initNavigation() {
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    if (menuToggle && mainNav) {
+        menuToggle.addEventListener("click", function () {
+            const isOpen = mainNav.classList.toggle("open");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+    }
+
+    const headerSearch = document.getElementById("headerSearch");
+    const headerSearchInput = document.getElementById("headerSearchInput");
+    if (headerSearch && headerSearchInput) {
+        headerSearch.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const query = headerSearchInput.value.trim();
+            window.location.href = "katalog.html" + (query ? "?q=" + encodeURIComponent(query) : "");
+        });
+    }
+
+    const triggers = document.querySelectorAll(".category-trigger");
+    triggers.forEach(function (button) {
+        button.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const dropdown = button.closest(".category-dropdown");
+            if (!dropdown) return;
+
+            const isOpen = dropdown.classList.toggle("active");
+            button.setAttribute("aria-expanded", String(isOpen));
+        });
+    });
+
+    document.addEventListener("click", function (event) {
+        document.querySelectorAll(".category-dropdown").forEach(function (dropdown) {
+            if (!dropdown.contains(event.target)) {
+                dropdown.classList.remove("active");
+                const trigger = dropdown.querySelector(".category-trigger");
+                if (trigger) {
+                    trigger.setAttribute("aria-expanded", "false");
+                }
+            }
+        });
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const yearEl = document.getElementById("year");
+    if (yearEl) {
+        yearEl.textContent = new Date().getFullYear();
+    }
+
+    updateWishlistCount();
+    initTheme();
+    initNavigation();
+    initHomeFeatured();
+    initCatalogPage();
+    initDetailPage();
+    initWishlistPage();
+    initContactForm();
+});
