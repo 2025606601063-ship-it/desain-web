@@ -1,27 +1,20 @@
-
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description" content="Login Perpus.org - Perpustakaan Online Gratis">
-
+    <meta name="description" content="Login Perpus.org - Perpustakaan Online Gratis.">
     <title>Login | Perpus.org</title>
-
-    <!-- CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/account.css">
 </head>
-
 <body>
-
-    <!-- HEADER -->
-    <header class="site-header">
-
+    <header class="site-header simple-header">
         <a href="index.html" class="brand">
-            <span class="brand-icon">📖</span>
+            <span class="brand-icon" aria-hidden="true">📖</span>
             <span class="brand-name">
                 Perpus.org
                 <small>PERPUSTAKAAN ONLINE GRATIS</small>
@@ -32,136 +25,91 @@
             <a href="index.html">Beranda</a>
             <a href="katalog.html">Katalog Buku</a>
             <a href="paket.html">Paket</a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema">◐</button>
         </nav>
 
-        <a href="index.html" class="header-login">
-            Kembali
-        </a>
-
+        <a href="index.html" class="header-login">← Kembali</a>
     </header>
 
-    <!-- MAIN -->
-
-<main class="page-shell account-shell">
-    <section class="account-card">
-
-        <span class="eyebrow">SELAMAT DATANG DI PERPUS.ORG</span>
-
-        <h1>Masuk ke <em>Perpus.org.</em></h1>
-
-        <p class="account-lead">
-            Masuk untuk menyimpan buku favorit dan menikmati
-            pengalaman membaca yang lebih personal.
-        </p>
-
-        <!-- FORM LOGIN -->
-        <form id="loginForm" class="account-form">
-
-            <label>
-                Email
-                <input
-                    type="email"
-                    id="loginEmail"
-                    name="email"
-                    placeholder="nama@email.com"
-                    autocomplete="email"
-                    required>
-            </label>
-
-            <label>
-                Password
-
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="loginPassword"
-                        name="password"
-                        placeholder="Masukkan password"
-                        minlength="6"
-                        autocomplete="current-password"
-                        required>
-
-                    <button type="button"
-                        id="togglePassword"
-                        class="password-toggle">
-                        Lihat
-                    </button>
-                </div>
-            </label>
-
-            <!-- KEKUATAN PASSWORD -->
-            <div class="password-strength">
-                <div id="strengthBar"></div>
-                <small id="strengthText">Kekuatan password</small>
-            </div>
-
-            <!-- INGAT EMAIL -->
-            <div class="login-options">
-                <label class="remember-option">
-                    <input type="checkbox" id="rememberMe">
-                    Ingat email saya
-                </label>
-
-                <button type="button" id="forgotPassword"
-                    class="forgot-link">
-                    Lupa password?
-                </button>
-            </div>
-
-            <button class="button button-dark" type="submit">
-                Masuk Sekarang
-            </button>
-
-            <p id="loginFeedback"
-                class="account-feedback"
-                role="status"
-                aria-live="polite">
+    <main class="page-shell account-shell">
+        <section class="account-card">
+            <span class="eyebrow">SELAMAT DATANG DI PERPUS.ORG</span>
+            <h1>Masuk ke <em>Perpus.org.</em></h1>
+            <p class="account-lead">
+                Masuk untuk menyimpan buku favorit dan menikmati pengalaman membaca yang lebih personal.
             </p>
 
-        </form>
+            <form id="loginForm" class="account-form">
+                <label>
+                    Email
+                    <input
+                        type="email"
+                        id="loginEmail"
+                        name="email"
+                        placeholder="nama@email.com"
+                        autocomplete="email"
+                        required
+                    >
+                </label>
 
-        <!-- INFORMASI AKUN -->
-        <div id="accountProfile" class="account-profile" hidden>
-            <div class="profile-icon">👤</div>
+                <label>
+                    Password
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            name="password"
+                            placeholder="Masukkan password"
+                            minlength="6"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" id="togglePassword" class="password-toggle">Lihat</button>
+                    </div>
+                </label>
 
-            <h2>Login Berhasil!</h2>
+                <div class="password-strength">
+                    <div class="strength-track">
+                        <div id="strengthBar"></div>
+                    </div>
+                    <small id="strengthText">Kekuatan password</small>
+                </div>
 
-            <p>Selamat datang di Perpus.org.</p>
+                <div class="login-options">
+                    <label class="remember-option">
+                        <input type="checkbox" id="rememberMe">
+                        Ingat email saya
+                    </label>
 
-            <p id="profileEmail"></p>
+                    <button type="button" id="forgotPassword" class="forgot-link">Lupa password?</button>
+                </div>
 
-            <a href="katalog.html" class="button button-dark">
-                Mulai Membaca
-            </a>
+                <button class="button button-dark" type="submit">Masuk Sekarang</button>
+                <p id="loginFeedback" class="account-feedback" role="status" aria-live="polite"></p>
+            </form>
 
-            <button type="button" id="logoutButton"
-                class="logout-button">
-                Keluar dari Akun
-            </button>
-        </div>
+            <div id="accountProfile" class="account-profile" hidden>
+                <div class="profile-icon" aria-hidden="true">👤</div>
+                <h2>Login Berhasil!</h2>
+                <p>Selamat datang di Perpus.org.</p>
+                <p id="profileEmail" class="profile-email"></p>
 
-        <a href="index.html" class="back-link">
-            ← Kembali ke Beranda
-        </a>
+                <div class="profile-actions">
+                    <a href="katalog.html" class="button button-dark">Mulai Membaca</a>
+                    <button type="button" id="logoutButton" class="logout-button">Keluar dari Akun</button>
+                </div>
+            </div>
 
-    </section>
-</main>
+            <a href="index.html" class="back-link">← Kembali ke Beranda</a>
+        </section>
+    </main>
 
-
-    <!-- FOOTER -->
-    <footer class="site-footer">
-
-        <p>
-            © <span id="year"></span>
-            Perpus.org. All Rights Reserved.
-        </p>
-
+    <footer class="site-footer simple-footer">
+        <p>© <span id="year"></span> Perpus.org. All Rights Reserved.</p>
     </footer>
 
-    <!-- JAVASCRIPT -->
-<script src="assets/js/data.js"></script>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/account.js"></script>
-
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/account.js"></script>
 </body>
 </html>
